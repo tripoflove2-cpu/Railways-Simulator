@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: railway-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-railway}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-railway_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-indian_railway_simulator}
+      TZ: Asia/Kolkata
+    ports:
+      - '${POSTGRES_PORT:-5434}:5432'
+    volumes:
+      - railway_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-railway} -d ${POSTGRES_DB:-indian_railway_simulator}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: railway-redis
+    restart: unless-stopped
+    profiles:
+      - redis
+    ports:
+      - '${REDIS_PORT:-6380}:6379'
+    volumes:
+      - railway_redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  railway_postgres_data:
+  railway_redis_data:

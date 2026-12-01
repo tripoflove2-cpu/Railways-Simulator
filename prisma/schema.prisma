@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Phase 1 foundation metadata table used to verify schema migrations and idempotent seeding.
+model SystemMetadata {
+  key         String   @id @db.VarChar(120)
+  value       String   @db.Text
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("system_metadata")
+}
+
+/// Phase 1 persistent worker lifecycle table confirming independent worker <-> PostgreSQL connectivity.
+model WorkerHeartbeat {
+  workerId    String   @id @map("worker_id") @db.VarChar(120)
+  environment String   @db.VarChar(32)
+  status      String   @db.VarChar(32)
+  startedAt   DateTime @map("started_at") @db.Timestamptz(6)
+  lastBeatAt  DateTime @map("last_beat_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status], map: "idx_worker_heartbeats_status")
+  @@map("worker_heartbeats")
+}

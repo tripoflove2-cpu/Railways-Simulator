@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: indian-railway-api
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:packages && pnpm build:api
+    startCommand: pnpm --filter @railways/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: API_PREFIX
+        value: api/v1
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: REDIS_URL
+        sync: false
+
+  - type: worker
+    name: indian-railway-worker
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:packages && pnpm build:worker
+    startCommand: pnpm --filter @railways/worker start
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: WORKER_ID
+        value: worker-render-1
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
